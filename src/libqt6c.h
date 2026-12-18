@@ -5,6 +5,7 @@
 #define LIBQT6C_H
 
 #include "qtlibc.h"
+#include "dispatch/libdispatch.h"
 #include "threading/libqt6zigthreading.h"
 #include "libq20type_traits.h"
 #include "libqabstractanimation.h"
