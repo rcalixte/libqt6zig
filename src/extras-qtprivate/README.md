@@ -25,7 +25,7 @@ Building
 Extra packages and build options are required to access this additional functionality. The following build command example would be for a system based on Debian 13:
 
 ```bash
-zig build -Denable-qtprivate -Dqtprivate-paths={"/usr/include/x86_64-linux-gnu/qt6/QtCore/6.8.2","/usr/include/x86_64-linux-gnu/qt6/QtCore/6.8.2/QtCore/private"}
+zig build -Denable-qtprivate -Dqtprivate-paths="/usr/include/x86_64-linux-gnu/qt6/QtCore/6.8.2" -Dqtprivate-paths="/usr/include/x86_64-linux-gnu/qt6/QtCore/6.8.2/QtCore/private"
 ```
 
 ---
