@@ -1,4 +1,8 @@
 
+### 6.8.2 rev96 (18 December 2026)
+
+* Add revamped threading implementation (#191)
+
 ### 6.8.2 rev95 (19 November 2026)
 
 * **BREAKING CHANGE:** Fix QByteArray callbacks (#188)
