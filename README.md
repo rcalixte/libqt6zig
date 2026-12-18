@@ -184,7 +184,7 @@ zig build -Dextra-paths="C:/Qt/6/llvm-mingw_64"
 or
 
 ```bash
-zig build -Dextra-paths={"/opt/qt6","/opt/lib/qt6"}
+zig build -Dextra-paths="/opt/qt6" -Dextra-paths="/opt/lib/qt6"
 ```
 
 To see the full list of build options available:
@@ -271,7 +271,7 @@ To activate a shell in the Flatpak environment, run a command similar to:
 flatpak run --device=dri --filesystem=home --share=ipc --share=network --socket=session-bus --socket=fallback-x11 --socket=wayland --talk-name=org.kde.StatusNotifierWatcher org.kde.Sdk
 ```
 
-> [!INFO]
+> [!NOTE]
 > The previous installation command installs the KDE Software Development Kit which provides many of the KDE Frameworks available in the bindings as well as many Qt libraries. Notable exceptions are KTextAddons, Qt PDF, and Qt WebEngine. The Zig SDK Extension provides the Zig toolchain, available by default at `/usr/lib/sdk/ziglang/zig` in the Flatpak environment.
 
 ---
@@ -480,7 +480,7 @@ const qt6zig = b.dependency("libqt6zig", .{
 // After defining the executable, add the module from the library
 exe.root_module.addImport("libqt6zig", qt6zig.module("libqt6zig"));
 
-// Link the compiled libqt6zing libraries to the executable
+// Link the compiled libqt6zig libraries to the executable
 // qt_lib_name is the name of the library file containing the class definition
 // minus the "lib" prefix and file extension suffix, e.g. qapplication, qwidget, etc.
 exe.root_module.linkLibrary(qt6zig.artifact(qt_lib_name));
@@ -562,7 +562,7 @@ Qt class types are projected as parameters via `anytype` and `comptime` in Zig. 
 
 Qt expects fixed OS threads to be used for each QObject. When you first call `QApplication.new` (or similar constructors that create a Qt application instance), that will be considered the [Qt main thread](https://doc.qt.io/qt-6.8/thread-basics.html#gui-thread-and-worker-thread).
 
-- When accessing Qt objects from inside another thread, it's safest to use `Threading.async()` (from this library) to access the Qt objects from Qt's main thread. The [Threading library](https://github.com/rcalixte/libqt6zig/tree/master/src/threading/libqt6zigthreading.zig) documents additional available strategies within the source code.
+- When accessing Qt objects from inside another thread, it's safest to use `main_thread.async()` to access the Qt objects from Qt's main thread. The [Dispatch library](https://github.com/rcalixte/libqt6zig/tree/master/include/dispatch/libdispatch.zig) documents additional available strategies within the source code.
 
 Qt C++ enums are projected as Zig enum structs of `i8`, `i32`, `u8`, `u16`, `u32`, or `u64` values with the same names. For example, `Qt::AlignmentFlag` is projected as `enums.AlignmentFlag` within the `libqnamespace` module and exported by default as `qnamespace_enums.AlignmentFlag` though, as previously shown, developers are free to use whatever naming convention they prefer for imports. The value `Qt::AlignmentFlag::AlignLeft` or the shorthand equivalent `Qt::AlignLeft` is projected by default as `qnamespace_enums.AlignmentFlag.AlignLeft` which is of the type `i32` and value `1`. Qt C++ [QFlags](https://doc.qt.io/qt-6/qflags.html) are projected as `i32`, `u8`, `u16`, or `u32` when expected as a parameter or returned as a type by the Zig API.
 

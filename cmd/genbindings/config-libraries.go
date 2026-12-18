@@ -1081,8 +1081,9 @@ func ProcessLibraries(clangBin, outDir, extraLibsDir string) {
 		"#pragma once\n" +
 		"#ifndef LIBQT6C_H\n" +
 		"#define LIBQT6C_H\n\n" +
-		`#include "qtlibc.h"` +
-		"\n" + `#include "threading/libqt6zigthreading.h"` + "\n")
+		`#include "qtlibc.h"` + "\n" +
+		`#include "dispatch/libdispatch.h"` + "\n" +
+		`#include "threading/libqt6zigthreading.h"` + "\n")
 	for i := range headerList {
 		builder.WriteString(`#include "` + headerList[i] + `"` + "\n")
 	}
@@ -1103,7 +1104,6 @@ func ProcessLibraries(clangBin, outDir, extraLibsDir string) {
 		panic(err)
 	}
 
-	builder.Reset()
 	qtLibHeader := filepath.Join(outDir, "src", "qtlibc.h")
 	includeQtLibHeader := filepath.Join(outDir, "include", "qtlibc.h")
 	qtHeaderFile, err := os.ReadFile(qtLibHeader)
@@ -1115,8 +1115,11 @@ func ProcessLibraries(clangBin, outDir, extraLibsDir string) {
 		panic(err)
 	}
 
+	builder.Reset()
 	zigIncList := []string{
-		"pub const threading = @import(\"threading/libqt6zigthreading.zig\").Threading;",
+		`pub const main_thread = @import("dispatch/libdispatch.zig").main_thread;`,
+		`pub const dispatch = @import("dispatch/libdispatch.zig").dispatch;`,
+		`pub const threading = @import("threading/libqt6zigthreading.zig").Threading;`,
 	}
 	for _, v := range zigIncMap {
 		zigIncList = append(zigIncList, v)
@@ -1222,6 +1225,32 @@ pub fn deinit(gpa: std.mem.Allocator, argv: [][:0]u8) void {
 	}
 
 	if err := processFormatBatch(finalBatch); err != nil {
+		panic(err)
+	}
+
+	dispatchQtLibHeader := filepath.Join(outDir, "src", "dispatch", "libdispatch.h")
+	dispatchIncludeQtLibHeader := filepath.Join(outDir, "include", "dispatch", "libdispatch.h")
+	dispatchQtHeaderFile, err := os.ReadFile(dispatchQtLibHeader)
+	if err != nil {
+		panic(err)
+	}
+	err = os.MkdirAll(filepath.Dir(dispatchIncludeQtLibHeader), 0755)
+	if err != nil {
+		panic(err)
+	}
+	err = os.WriteFile(dispatchIncludeQtLibHeader, dispatchQtHeaderFile, 0644)
+	if err != nil {
+		panic(err)
+	}
+
+	zigDispatchQtLib := filepath.Join(outDir, "src", "dispatch", "libdispatch.zig")
+	zigDispatchIncludeQtLib := filepath.Join(outDir, "include", "dispatch", "libdispatch.zig")
+	zigDispatchQtFile, err := os.ReadFile(zigDispatchQtLib)
+	if err != nil {
+		panic(err)
+	}
+	err = os.WriteFile(zigDispatchIncludeQtLib, zigDispatchQtFile, 0644)
+	if err != nil {
 		panic(err)
 	}
 
